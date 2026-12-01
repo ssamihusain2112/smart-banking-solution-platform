@@ -312,8 +312,8 @@ Base URL: `http://localhost:8080`
 
 ---
 
-## 👨‍💻 Author
+##  Author
 
 **Samih Usain** — [@ssamihusain2112](https://github.com/ssamihusain2112)
 
-⭐ If you like this project, give it a star on GitHub!
+ If you like this project, give it a star on GitHub!
