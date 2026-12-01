@@ -1,32 +1,319 @@
-\# Smart Banking Solution (SBS)
+#  Smart Banking Solution (SBS)
 
+A full-stack banking web application built with **Spring Boot**, **MySQL** and **React**. It lets customers manage accounts, transfer funds, apply for loans and make cross-border payments, while admins and clerks manage users, employees, loans and complaints from a dedicated panel.
 
+![Java](https://img.shields.io/badge/Java-17-orange)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.4-brightgreen)
+![React](https://img.shields.io/badge/React-19-blue)
+![MySQL](https://img.shields.io/badge/MySQL-8-blue)
 
-Full-stack banking web app built with Spring Boot, MySQL and React.
+---
 
+##  Table of Contents
 
+- [Features](#-features)
+- [Tech Stack](#-tech-stack)
+- [Project Structure](#-project-structure)
+- [Prerequisites](#-prerequisites)
+- [Getting Started](#-getting-started)
+- [API Endpoints](#-api-endpoints)
+- [Frontend Routes](#-frontend-routes)
+- [Database](#-database)
+- [Documentation](#-documentation)
+- [Security Note](#-security-note)
+- [Future Improvements](#-future-improvements)
+- [Author](#-author)
 
-\## Features
+---
 
-\- Customer: registration, dashboard, fund transfer, bill payments, cross-border payment, transaction history
+##  Features
 
-\- Admin/Clerk: user approval, customer and employee management, loan management, complaints
+###  Customer
+- Registration and sign in
+- Customer dashboard with account details
+- Fund transfer between accounts
+- Cross-border payments with live currency exchange rates
+- Bill payments
+- Transaction history
+- Loan options: Home, Car, Personal and Education loans
+- Loan eligibility checker and EMI calculator
+- Loan application and loan status tracking
+- Account deletion
+- Password reset
 
-\- Email notifications and live currency exchange
+###  Admin
+- Admin login and dashboard with statistics
+- Approve and manage users
+- Reset user passwords
+- Manage employees
+- View all transactions
+- Loan management (approve, reject, mark as paid)
+- Complaints management
+- Admin settings
 
+###  Clerk
+- Clerk dashboard
+- Add new accounts for customers
 
+###  Extras
+- Email notifications via SMTP
+- Global exception handling (account not found, insufficient balance)
+- Live USD exchange rates via ExchangeRate API
 
-\## Tech Stack
+---
 
-Java 17, Spring Boot 3, Spring Data JPA, Spring Security, MySQL, React, Axios, Bootstrap
+##  Tech Stack
 
+| Layer      | Technology |
+|------------|------------|
+| Backend    | Java 17, Spring Boot 3.4, Spring Data JPA, Spring Security, Spring Mail, Lombok |
+| Frontend   | React 19, React Router, Axios, Bootstrap 5, Framer Motion, Lucide React |
+| Database   | MySQL |
+| Build Tool | Maven (backend), npm (frontend) |
 
+---
 
-\## Setup
+##  Project Structure
 
-1\. Backend: copy application.properties.example to application.properties and fill your values
+```
+smart-banking-solution/
+├── FakeData.txt                         # Sample JSON data for testing
+├── smartbankingsolution/                # Spring Boot backend
+│   ├── pom.xml
+│   └── src/main/
+│       ├── java/com/smartbanking/sol/
+│       │   ├── controller/              # REST controllers
+│       │   ├── services/                # Business logic
+│       │   ├── repository/              # JPA repositories
+│       │   ├── model/                   # Entities and enums
+│       │   └── exception/               # Custom exceptions and handler
+│       └── resources/
+│           ├── application.properties.example
+│           └── META-INF/
+└── Smart-Banking-Solution/
+    ├── sbfrontend/                      # React frontend
+    │   └── src/
+    │       ├── AdminPage/               # Admin and clerk screens
+    │       ├── CustomerComponent/       # Customer screens
+    │       ├── Components/              # About, Services, Help, Contact
+    │       └── utils/
+    ├── ER--DIAGRAM.jpg
+    ├── ER_DIAGRAM.mwb
+    ├── USE_CASE_DIAGRAM.jpg
+    ├── BANK_MANGEMENT_DATABASE_SCHEMA.pdf
+    └── SRS SmartBankingSolution.pdf
+```
 
-2\. Run: cd smartbankingsolution, then mvnw spring-boot:run
+---
 
-3\. Frontend: cd Smart-Banking-Solution/sbfrontend, then npm install, then npm start
+##  Prerequisites
 
+Make sure these are installed:
+
+- [Java JDK 17+](https://adoptium.net/)
+- [Node.js 18+](https://nodejs.org/) and npm
+- [MySQL 8+](https://dev.mysql.com/downloads/)
+- [Git](https://git-scm.com/)
+
+---
+
+##  Getting Started
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/ssamihusain2112/smart-banking-solution-platform.git
+cd smart-banking-solution-platform
+```
+
+### 2. Configure the backend
+
+Go to the resources folder and create your own config file from the example:
+
+```bash
+cd smartbankingsolution/src/main/resources
+copy application.properties.example application.properties      # Windows
+# cp application.properties.example application.properties      # Mac/Linux
+```
+
+Open `application.properties` and fill in your own values:
+
+```properties
+spring.datasource.url=jdbc:mysql://localhost:3306/sbsDB?createDatabaseIfNotExist=true
+spring.datasource.username=root
+spring.datasource.password=YOUR_DB_PASSWORD
+
+spring.mail.username=YOUR_EMAIL
+spring.mail.password=YOUR_APP_PASSWORD
+
+currency.api.url=https://v6.exchangerate-api.com/v6/YOUR_API_KEY/latest/USD
+```
+
+>  Get a free API key from [exchangerate-api.com](https://www.exchangerate-api.com/).
+> For Gmail, use an [App Password](https://support.google.com/accounts/answer/185833), not your normal password.
+
+The database `sbsDB` is created automatically and tables are generated by Hibernate (`ddl-auto=update`).
+
+### 3. Run the backend
+
+```bash
+cd smartbankingsolution
+mvnw spring-boot:run          # Windows
+# ./mvnw spring-boot:run      # Mac/Linux
+```
+
+Backend runs on **http://localhost:8080**
+
+### 4. Run the frontend
+
+Open a new terminal:
+
+```bash
+cd Smart-Banking-Solution/sbfrontend
+npm install
+npm start
+```
+
+Frontend runs on **http://localhost:3000**
+
+---
+
+##  API Endpoints
+
+Base URL: `http://localhost:8080`
+
+### Users (`/api`)
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/home` | Home check |
+| POST | `/api/addUser` | Register a new user |
+| POST | `/api/signin` | User login |
+| PUT | `/api/updateUser` | Update user details |
+| POST | `/api/resetPassword` | Reset password |
+
+### Accounts (`/api/accounts`)
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/accounts/getallaccounts` | Get all accounts |
+| GET | `/api/accounts/{id}` | Get account by ID |
+| GET | `/api/accounts/user/{userId}` | Get accounts of a user |
+| GET | `/api/accounts/accountNumber/{accountNumber}` | Get account by number |
+| POST | `/api/accounts/add` | Add an account |
+| POST | `/api/accounts/users/{userId}/create-account` | Create account for a user |
+| PUT | `/api/accounts/{id}` | Update account |
+| DELETE | `/api/accounts/{id}` | Delete account |
+| POST | `/api/accounts/{id}/deposit` | Deposit money |
+| POST | `/api/accounts/{id}/withdraw` | Withdraw money |
+
+### Transactions (`/api/transactions`)
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/transactions` | Get all transactions |
+| GET | `/api/transactions/transactionHistory/{userId}` | Transaction history of a user |
+| POST | `/api/transactions/transfer` | Transfer funds |
+| POST | `/api/transactions/cross-border` | Cross-border payment |
+
+### Loans (`/api/loans`)
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/loans/apply` | Apply for a loan |
+| GET | `/api/loans/all` | Get all loans |
+| GET | `/api/loans/{loanId}` | Get loan by ID |
+| PUT | `/api/loans/approve/{loanId}` | Approve a loan |
+| PUT | `/api/loans/reject/{loanId}` | Reject a loan |
+| PUT | `/api/loans/paid/{loanId}` | Mark loan as paid |
+| GET | `/api/loans/checkEligibility` | Check loan eligibility |
+| GET | `/api/loans/calculateEMI` | Calculate EMI |
+
+### Admin (`/api/admin`)
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/admin/add` | Add admin or employee |
+| POST | `/api/admin/login` | Admin login |
+| GET | `/api/admin/stats` | Dashboard statistics |
+| GET | `/api/admin/employees` | List employees |
+| GET | `/api/admin/employee/{empId}` | Get employee |
+| DELETE | `/api/admin/employee/{empId}` | Delete employee |
+| GET | `/api/admin/users` | List users |
+| GET | `/api/admin/users/{userId}` | Get user |
+| DELETE | `/api/admin/users/{userId}` | Delete user |
+| PUT | `/api/admin/users/approve/{userId}` | Approve user |
+| PUT | `/api/admin/users/{userId}/reset-password` | Reset user password |
+| GET | `/api/admin/transactions` | View all transactions |
+| GET | `/api/admin/loans` | View all loans |
+| POST | `/api/admin/loans/{loanId}/status` | Update loan status |
+
+**Status values:** Loan → `PENDING`, `APPROVED`, `REJECTED`, `CLOSED` · Transaction → `PENDING`, `APPROVED`, `REJECTED`
+
+---
+
+##  Frontend Routes
+
+| Route | Page |
+|-------|------|
+| `/` | Home |
+| `/RegistrationPage` | Customer registration |
+| `/CustomerDashboard` | Customer dashboard |
+| `/FundTransfer` | Fund transfer |
+| `/CrossBorderPayment` | Cross-border payment |
+| `/BillPayments` | Bill payments |
+| `/transactionshistory` | Transaction history |
+| `/LoanOptions` | Loan types |
+| `/loan/homeLoan`, `/loan/carloan`, `/loan/personalloan`, `/loan/educationloan` | Loan details |
+| `/loanapplication` | Loan application |
+| `/loaneligibilitychecker` | Eligibility checker |
+| `/loanstatus` | Loan status |
+| `/DeleteAccount` | Delete account |
+| `/AdminLogin` | Admin login |
+| `/AdminDashboard` | Admin dashboard |
+| `/manageusers` | Manage users |
+| `/employeemanage` | Manage employees |
+| `/loanManagement` | Manage loans |
+| `/ComplainMang` | Manage complaints |
+| `/clerkdashboard` | Clerk dashboard |
+| `/AddAccount` | Add account |
+| `/Services`, `/Help` | Info pages |
+
+---
+
+##  Database
+
+- Database name: `sbsDB` (auto-created)
+- Main entities: **User, Address, Accounts, Transactions, Loans, Admin**
+- ER diagram: `Smart-Banking-Solution/ER--DIAGRAM.jpg`
+- MySQL Workbench model: `Smart-Banking-Solution/ER_DIAGRAM.mwb`
+- Schema document: `Smart-Banking-Solution/BANK_MANGEMENT_DATABASE_SCHEMA.pdf`
+- Sample test data: `FakeData.txt`
+
+---
+
+##  Documentation
+
+- **SRS Document:** `Smart-Banking-Solution/SRS SmartBankingSolution.pdf`
+- **Use Case Diagram:** `Smart-Banking-Solution/USE_CASE_DIAGRAM.jpg`
+- **ER Diagram:** `Smart-Banking-Solution/ER--DIAGRAM.jpg`
+
+---
+
+##  Security Note
+
+`application.properties` contains private credentials and is **excluded from Git** via `.gitignore`. Never commit real passwords, email credentials or API keys. Always use `application.properties.example` as a template.
+
+---
+
+##  Future Improvements
+
+- JWT-based authentication and role-based authorization
+- Password hashing for all users
+- Move credentials to environment variables
+- Docker support
+- Unit and integration tests
+- Deployment to a cloud platform
+
+---
+
+## 👨‍💻 Author
+
+**Samih Usain** — [@ssamihusain2112](https://github.com/ssamihusain2112)
+
+⭐ If you like this project, give it a star on GitHub!
